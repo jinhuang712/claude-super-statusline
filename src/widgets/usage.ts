@@ -29,17 +29,18 @@ function absoluteReset(when: number, now: number): string {
   return sameDay ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
 }
 
-const WEEK_MS = 7 * 24 * 3600 * 1000;
+/** Length of the 7-day window, the base of its pace. */
+export const WEEK_MS = 7 * 24 * 3600 * 1000;
 
 /**
- * How much of the 7-day budget an even spend would have used by now: the elapsed share of the window
- * as a percentage (100/7 = 14.3% per day). Claude Code only reports the reset time, so the window
- * start is derived from it. Clamped, because a stale reset (already past) or clock skew must not
- * print a pace outside 0-100%.
+ * How much of a window's budget an even spend would have used by now: the elapsed share of the window
+ * as a percentage (for the 7-day window, 100/7 = 14.3% per day). Claude Code only reports the reset
+ * time, so the window start is derived from it and the window's length. Clamped, because a stale reset
+ * (already past) or clock skew must not print a pace outside 0-100%.
  */
-export function weekPace(resetsAtMs: number, now: number): number {
-  const elapsed = WEEK_MS - (resetsAtMs - now);
-  return Math.min(100, Math.max(0, (elapsed / WEEK_MS) * 100));
+export function windowPace(resetsAtMs: number, now: number, windowMs: number): number {
+  const elapsed = windowMs - (resetsAtMs - now);
+  return Math.min(100, Math.max(0, (elapsed / windowMs) * 100));
 }
 
 export const usageWindows = defineWidget<{
@@ -124,7 +125,7 @@ export const usageWindows = defineWidget<{
       segs.push(api.seg(`${shown}%`, { fg: api.levelColor(pct, lvl, "fg"), bold: lvl === "crit" }));
       if (o.showPace && w.key === "7d" && w.resetsAt) {
         // Above the even-spend line the week's allowance runs out early at this rate: warn, else stay quiet.
-        const pace = weekPace(w.resetsAt * 1000, ctx.now);
+        const pace = windowPace(w.resetsAt * 1000, ctx.now, WEEK_MS);
         segs.push(api.seg(` pace ${Math.round(pace)}%`, { fg: pct > pace ? "warn" : "muted" }));
       }
       if (o.showReset && resetTxt) segs.push(api.seg(` (${resetTxt})`, { fg: "muted" }));

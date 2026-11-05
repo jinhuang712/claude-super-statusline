@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { weekPace } from "../src/widgets/usage.ts";
+import { WEEK_MS, windowPace } from "../src/widgets/usage.ts";
 import { renderWidget } from "./helpers.ts";
 
 const DAY = 24 * 3600 * 1000;
@@ -15,18 +15,18 @@ function payload(used: number, daysLeft: number) {
   };
 }
 
-describe("weekPace", () => {
+describe("windowPace", () => {
   test("is the elapsed share of the 7-day window", () => {
     const now = 1_000_000_000_000;
-    expect(weekPace(now + 7 * DAY, now)).toBeCloseTo(0, 5); // window just opened
-    expect(weekPace(now + 3.5 * DAY, now)).toBeCloseTo(50, 5);
-    expect(weekPace(now + 6 * DAY, now)).toBeCloseTo(100 / 7, 5); // one day in: 14.3%
+    expect(windowPace(now + 7 * DAY, now, WEEK_MS)).toBeCloseTo(0, 5); // window just opened
+    expect(windowPace(now + 3.5 * DAY, now, WEEK_MS)).toBeCloseTo(50, 5);
+    expect(windowPace(now + 6 * DAY, now, WEEK_MS)).toBeCloseTo(100 / 7, 5); // one day in: 14.3%
   });
 
   test("is clamped when the reset is stale or implausibly far away", () => {
     const now = 1_000_000_000_000;
-    expect(weekPace(now - DAY, now)).toBe(100);
-    expect(weekPace(now + 9 * DAY, now)).toBe(0);
+    expect(windowPace(now - DAY, now, WEEK_MS)).toBe(100);
+    expect(windowPace(now + 9 * DAY, now, WEEK_MS)).toBe(0);
   });
 });
 
