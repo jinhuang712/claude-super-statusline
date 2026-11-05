@@ -2,7 +2,7 @@
 
 Versions follow the plugin manifest (`.claude-plugin/plugin.json`); marketplace installs update when it changes.
 
-## Unreleased
+## 0.6.4 — 2026-11-06
 
 - **"Rate-limit windows" can show the 5-hour pace too.** Switch on _Show 5-hour pace_ and the 5h figure is followed by
   `pace 80%`: how much of the window you would have used by now if you spent it evenly (20% an hour). It turns yellow
