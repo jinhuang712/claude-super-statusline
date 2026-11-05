@@ -429,6 +429,8 @@ export const zh: Messages = {
       showSpend: "显示花费上限",
       showReset: "显示重置时间",
       resetFormat: "重置时间格式",
+      showPace: "显示 7 天 pace（匀速使用下此刻的用量）",
+      show5hPace: "显示 5 小时 pace（匀速使用下此刻的用量）",
       subagents: "计入子 agent",
       breakdown: "显示 in/out/cache 明细",
       style: "明细样式",

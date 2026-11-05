@@ -2,6 +2,12 @@
 
 Versions follow the plugin manifest (`.claude-plugin/plugin.json`); marketplace installs update when it changes.
 
+## Unreleased
+
+- **"Rate-limit windows" can show the 5-hour pace too.** Switch on _Show 5-hour pace_ and the 5h figure is followed by
+  `pace 80%`: how much of the window you would have used by now if you spent it evenly (20% an hour). It turns yellow
+  when you are above it. Off by default, and separate from _Show 7-day pace_.
+
 ## 0.6.3 — 2026-10-28
 
 - **The desktop band is switched off.** It is no longer drawn above the prompt, and the panel's _Terminal | Desktop

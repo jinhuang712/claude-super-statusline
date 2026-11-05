@@ -31,6 +31,8 @@ function absoluteReset(when: number, now: number): string {
 
 /** Length of the 7-day window, the base of its pace. */
 export const WEEK_MS = 7 * 24 * 3600 * 1000;
+/** Length of the 5-hour window, the base of its pace. */
+export const FIVE_HOURS_MS = 5 * 3600 * 1000;
 
 /**
  * How much of a window's budget an even spend would have used by now: the elapsed share of the window
@@ -53,6 +55,7 @@ export const usageWindows = defineWidget<{
   showReset: boolean;
   resetFormat: "relative" | "absolute";
   showPace: boolean;
+  show5hPace: boolean;
   value: "used" | "remaining";
   warnAt: number;
   critAt: number;
@@ -73,7 +76,9 @@ export const usageWindows = defineWidget<{
       barWidth: { type: "integer", default: 8, minimum: 3, maximum: 30, title: "Bar width", "x-requires": { bar: true } },
       showReset: { type: "boolean", default: true, title: "Show reset time" },
       resetFormat: { type: "string", enum: ["relative", "absolute"], default: "relative", title: "Reset time format", "x-requires": { showReset: true } },
+      // showPace keeps its name for the 7-day window: saved configs already use it.
       showPace: { type: "boolean", default: false, title: "Show 7-day pace (share used by now if spread evenly)" },
+      show5hPace: { type: "boolean", default: false, title: "Show 5-hour pace (share used by now if spread evenly)" },
       value: { type: "string", enum: ["used", "remaining"], default: "used", title: "Value" },
       ...thresholdSchema(70, 90),
     },
@@ -88,6 +93,7 @@ export const usageWindows = defineWidget<{
     showReset: true,
     resetFormat: "relative",
     showPace: false,
+    show5hPace: false,
     value: "used",
     warnAt: 70,
     critAt: 90,
@@ -123,9 +129,11 @@ export const usageWindows = defineWidget<{
       }
       if (o.bar) segs.push(api.seg(api.bar(pct, o.barWidth) + " ", { fg: api.levelColor(pct, lvl, "usage") }));
       segs.push(api.seg(`${shown}%`, { fg: api.levelColor(pct, lvl, "fg"), bold: lvl === "crit" }));
-      if (o.showPace && w.key === "7d" && w.resetsAt) {
-        // Above the even-spend line the week's allowance runs out early at this rate: warn, else stay quiet.
-        const pace = windowPace(w.resetsAt * 1000, ctx.now, WEEK_MS);
+      // The spend limit has no fixed length to measure elapsed time against, so it never shows a pace.
+      const paceWindowMs = w.key === "7d" && o.showPace ? WEEK_MS : w.key === "5h" && o.show5hPace ? FIVE_HOURS_MS : null;
+      if (paceWindowMs !== null && w.resetsAt) {
+        // Above the even-spend line the window's allowance runs out early at this rate: warn, else stay quiet.
+        const pace = windowPace(w.resetsAt * 1000, ctx.now, paceWindowMs);
         segs.push(api.seg(` pace ${Math.round(pace)}%`, { fg: pct > pace ? "warn" : "muted" }));
       }
       if (o.showReset && resetTxt) segs.push(api.seg(` (${resetTxt})`, { fg: "muted" }));
