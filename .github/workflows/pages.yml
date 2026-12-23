@@ -21,9 +21,14 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# One job for both: a second one would wait for a runner of its own, about as long as the deployment takes.
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -41,13 +46,5 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site/dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
